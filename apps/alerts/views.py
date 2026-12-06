@@ -1,8 +1,11 @@
 
 from django.http import JsonResponse
+from django.utils import timezone
+from django.db.models import Q
 
 from apps.api.auth import api
 from apps.accounts.models import Role
+
 from .models import SafetyAlert
 from .serializers import alert_json
 
@@ -12,17 +15,14 @@ MOBILE_ROLES = (Role.CITIZEN, Role.RESPONDER)
 
 @api(["GET"], roles=MOBILE_ROLES)
 def alerts_list(request):
+    now = timezone.now()
+
     rows = SafetyAlert.objects.filter(
-        is_active=True
+        Q(expires_at__isnull=True) | Q(expires_at__gt=now),
+        is_active=True,
     ).order_by("-created_at")
 
-    results = [
-        alert_json(alert)
-        for alert in rows
-        if alert.expires_at is None or alert.expires_at > __import__(
-            "django.utils.timezone", fromlist=["now"]
-        ).now()
-    ]
+    results = [alert_json(alert) for alert in rows]
 
     return JsonResponse({
         "ok": True,
