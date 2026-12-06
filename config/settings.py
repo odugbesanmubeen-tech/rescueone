@@ -51,22 +51,24 @@ CSRF_TRUSTED_ORIGINS = [
 # ============================================================
 
 INSTALLED_APPS = [
-    # "daphne",  # Uncomment and place first if using Daphne's runserver integration.
-
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "corsheaders",
 
     "channels",
-
-    # RescueOne applications
+ # RescueOne applications
     "apps.accounts",
+    "apps.alerts",
     "apps.citizens",
     "apps.responders",
-    "apps.incidents",
+
+    # Explicit incidents app configuration
+    "apps.incidents.apps.IncidentsConfig",
+
     "apps.dispatch",
     "apps.locations",
     "apps.notifications",
@@ -83,15 +85,21 @@ INSTALLED_APPS = [
 # MIDDLEWARE
 # ============================================================
 
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+
+    # CORS must come before CommonMiddleware
+    "corsheaders.middleware.CorsMiddleware",
+
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
 
 # ============================================================
 # URL CONFIGURATION
@@ -300,3 +308,33 @@ if not DEBUG:
 # ============================================================
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# Flutter Web development origins
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:60562",
+    "http://127.0.0.1:60562",
+]
+
+# Your API uses token authentication, not browser cookies.
+CORS_ALLOW_CREDENTIALS = False
+
+# Allow the OPTIONS preflight request.
+CORS_ALLOW_METHODS = [
+    "DELETE",
+    "GET",
+    "OPTIONS",
+    "PATCH",
+    "POST",
+    "PUT",
+]
+
+CORS_ALLOW_HEADERS = [
+    "accept",
+    "authorization",
+    "content-type",
+    "origin",
+    "user-agent",
+    "x-csrftoken",
+    "x-requested-with",
+]

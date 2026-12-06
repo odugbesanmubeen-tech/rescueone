@@ -1,5 +1,5 @@
 from django.urls import path
-
+from apps.alerts import views as alert_views
 from . import responder_views, views
 
 app_name = "api"
@@ -20,4 +20,5 @@ urlpatterns = [
     path("responder/location/", responder_views.location, name="responder_location"),
     path("notifications/", views.notifications, name="notifications"),
     path("notifications/read/", views.notifications_read, name="notifications_read"),
+    path("alerts/", alert_views.alerts_list, name="alerts"),
 ]
